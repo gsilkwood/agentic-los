@@ -45,7 +45,7 @@ Document Ingestion Agent:
 
 Purpose: Ingests and digitizes financial statements (Income Statement, Balance Sheet, Cash Flow Statement), tax returns, and other supporting documents (e.g., business plans, contracts). This agent would likely use OCR and NLP.
 
-Inputs: PDF documents (e.g., "2. CCRC - Financial Analysis.pdf", "3. CCRC - Financial Projection.pdf"), scanned physical documents.
+Inputs: PDF documents, scanned physical documents.
 
 Outputs: Parsed and structured financial data, and other relevant information from documents.
 
