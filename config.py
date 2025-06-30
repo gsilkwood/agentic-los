@@ -1,7 +1,7 @@
 """Configuration settings for the Agentic LOS system."""
 import os
 from typing import Optional
-from pydantic import BaseSettings
+from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
