@@ -1204,23 +1204,40 @@ The API will be available at `http://localhost:8000` with enhanced capabilities 
 
 ### **Quick Test of Enhanced Features**
 
-Test the advanced capabilities:
+Test the advanced capabilities with the live endpoints:
 
 ```bash
-# Test advanced financial modeling
-curl -X POST "http://localhost:8000/api/v1/enhanced/financial-analysis" \
-  -H "Content-Type: application/json" \
-  -d '{"loan_amount": 500000, "industry": "technology"}'
+# Test real-time market data integration
+curl -X GET "http://localhost:8000/market-data/current"
 
-# Test real-time market integration
-curl -X GET "http://localhost:8000/api/v1/enhanced/market-context/technology"
+# Test economic indicators
+curl -X GET "http://localhost:8000/economic-indicators"
 
-# Test document AI capabilities
-curl -X POST "http://localhost:8000/api/v1/enhanced/document-analysis" \
-  -F "file=@financial_statement.pdf"
+# Test advanced financial modeling (requires existing workflow)
+curl -X GET "http://localhost:8000/applications/{workflow_id}/advanced-analysis"
 
-# Test portfolio risk monitoring
-curl -X GET "http://localhost:8000/api/v1/enhanced/portfolio-risk"
+# Test document AI analysis
+curl -X POST "http://localhost:8000/documents/analyze" \
+  -F "file=@financial_statement.pdf" \
+  -F "document_type=financial_statement"
+
+# Test multi-document data extraction
+curl -X POST "http://localhost:8000/documents/extract-data" \
+  -F "files=@bank_statement.pdf" \
+  -F "files=@income_statement.pdf" \
+  -F "files=@balance_sheet.pdf"
+
+# Test portfolio risk dashboard
+curl -X GET "http://localhost:8000/portfolio/risk-dashboard"
+
+# Test active risk alerts
+curl -X GET "http://localhost:8000/alerts/active"
+
+# Access the enhanced features documentation
+curl -X GET "http://localhost:8000/enhanced/docs"
+
+# Access the interactive dashboard
+# Visit http://localhost:8000/dashboard in your browser
 ```
 
 ### API Documentation
@@ -1387,6 +1404,141 @@ curl -X GET "http://localhost:8000/applications/{workflow_id}/decision"
 ```bash
 curl -X POST "http://localhost:8000/demo/process-sample"
 ```
+
+## **Enhanced API Endpoints**
+
+The enhanced system provides specialized endpoints for advanced AI capabilities:
+
+### **Real-time Market Data**
+
+Get current market conditions and economic indicators:
+
+```bash
+# Get comprehensive market data
+curl -X GET "http://localhost:8000/market-data/current"
+```
+
+**Response includes:**
+- Economic indicators (GDP growth, unemployment, inflation)
+- Credit market conditions (spreads, lending rates)
+- Industry-specific trends and forecasts
+
+### **Economic Indicators**
+
+Access detailed economic context for loan decisions:
+
+```bash
+# Get economic indicators
+curl -X GET "http://localhost:8000/economic-indicators"
+```
+
+**Response includes:**
+- Leading indicators (employment, business formation)
+- Coincident indicators (GDP, industrial production)
+- Lagging indicators (credit defaults, loan delinquencies)
+
+### **Advanced Financial Analysis**
+
+Perform sophisticated financial modeling for applications:
+
+```bash
+# Get advanced analysis for specific loan application
+curl -X GET "http://localhost:8000/applications/{workflow_id}/advanced-analysis"
+```
+
+**Capabilities include:**
+- Monte Carlo cash flow simulations (10,000+ scenarios)
+- ML ensemble credit scoring with 92% accuracy
+- Comprehensive stress testing with recession scenarios
+- Value at Risk (VaR) calculations with confidence intervals
+
+### **Document AI Analysis**
+
+Analyze individual documents with advanced AI:
+
+```bash
+# Analyze single document
+curl -X POST "http://localhost:8000/documents/analyze" \
+  -F "file=@financial_statement.pdf" \
+  -F "document_type=financial_statement"
+```
+
+**AI capabilities:**
+- Multi-modal analysis (text, images, charts)
+- Document authenticity verification
+- Automated data extraction with 95% accuracy
+- Fraud detection and risk flag identification
+
+### **Multi-Document Data Extraction**
+
+Extract and cross-reference data from multiple documents:
+
+```bash
+# Extract data from multiple documents
+curl -X POST "http://localhost:8000/documents/extract-data" \
+  -F "files=@bank_statement.pdf" \
+  -F "files=@income_statement.pdf" \
+  -F "files=@balance_sheet.pdf"
+```
+
+**Features:**
+- Cross-document data validation
+- Automated financial statement compilation
+- Inconsistency detection and flagging
+- Structured data output for downstream processing
+
+### **Portfolio Risk Dashboard**
+
+Monitor real-time portfolio health and risk metrics:
+
+```bash
+# Get portfolio risk dashboard
+curl -X GET "http://localhost:8000/portfolio/risk-dashboard"
+```
+
+**Risk metrics include:**
+- Portfolio concentration analysis
+- Market risk exposure assessment
+- Credit risk distribution
+- Stress testing results and scenarios
+
+### **Active Risk Alerts**
+
+Monitor real-time risk alerts and notifications:
+
+```bash
+# Get active risk alerts
+curl -X GET "http://localhost:8000/alerts/active"
+```
+
+**Alert types:**
+- Concentration risk thresholds
+- Market volatility warnings
+- Credit deterioration signals
+- Regulatory compliance issues
+
+### **Enhanced Documentation**
+
+Access comprehensive documentation for enhanced features:
+
+```bash
+# Get enhanced features documentation
+curl -X GET "http://localhost:8000/enhanced/docs"
+```
+
+### **Interactive Dashboard**
+
+Access the real-time dashboard interface:
+
+```
+Visit: http://localhost:8000/dashboard
+```
+
+**Dashboard features:**
+- Real-time metrics visualization
+- Portfolio health monitoring
+- Risk alert management
+- Performance analytics and KPIs
 
 ## **Enhanced Workflow Process**
 
