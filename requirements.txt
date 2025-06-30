@@ -74,7 +74,6 @@ httpx==0.26.0
 
 # Vector stores and embeddings
 chromadb==0.4.22
-faiss-cpu==1.7.4
 
 # =====================================
 # WEB FRAMEWORK & API
