@@ -7,12 +7,12 @@
 # =====================================
 
 # LangChain and LangGraph - Core agent framework
-langchain==0.1.0
-langchain-community==0.0.13
-langchain-core==0.1.12
-langchain-openai==0.0.5
-langgraph==0.0.20
-langfuse==2.7.3
+langchain
+langchain-community
+langchain-core
+langchain-openai
+langgraph
+langfuse
 
 # Advanced Machine Learning & AI
 torch>=2.0.0
