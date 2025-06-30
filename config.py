@@ -33,6 +33,21 @@ class Settings(BaseSettings):
     # Rules and Guidelines
     rules_path: str = "./rules"
     
+    # Enhanced Features Configuration
+    enable_advanced_modeling: bool = os.getenv("ENABLE_ADVANCED_MODELING", "false").lower() == "true"
+    enable_real_time_data: bool = os.getenv("ENABLE_REAL_TIME_DATA", "false").lower() == "true"
+    enable_document_ai: bool = os.getenv("ENABLE_DOCUMENT_AI", "false").lower() == "true"
+    enable_risk_monitoring: bool = os.getenv("ENABLE_RISK_MONITORING", "false").lower() == "true"
+    monte_carlo_simulations: bool = os.getenv("MONTE_CARLO_SIMULATIONS", "false").lower() == "true"
+    
+    # External API Keys for Enhanced Features
+    market_data_api_key: str = os.getenv("MARKET_DATA_API_KEY", "")
+    economic_data_api_key: str = os.getenv("ECONOMIC_DATA_API_KEY", "")
+    credit_bureau_api_key: str = os.getenv("CREDIT_BUREAU_API_KEY", "")
+    
+    # Infrastructure
+    redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+    
     class Config:
         env_file = ".env"
 
