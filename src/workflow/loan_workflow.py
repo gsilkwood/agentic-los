@@ -2,8 +2,7 @@
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 import asyncio
-from langgraph import StateGraph, END
-from langgraph.graph import Graph
+from langgraph.graph import StateGraph, END
 from pydantic import BaseModel
 import structlog
 
@@ -58,7 +57,7 @@ class LoanUnderwritingWorkflow:
         self.historical_analysis_agent = HistoricalFinancialAnalysisAgent()
         self.projection_agent = FinancialProjectionAgent()
     
-    def _build_workflow_graph(self) -> StateGraph:
+    def _build_workflow_graph(self):
         """Build the LangGraph workflow."""
         
         # Define the workflow graph
@@ -94,7 +93,7 @@ class LoanUnderwritingWorkflow:
     async def process_loan_application(
         self, 
         application_data: Dict[str, Any],
-        document_paths: List[str] = None
+        document_paths: Optional[List[str]] = None
     ) -> Dict[str, Any]:
         """Process a complete loan application through the workflow."""
         
