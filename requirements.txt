@@ -62,7 +62,6 @@ ta>=0.10.2
 # Real-time Data & APIs
 aiohttp>=3.8.5
 websockets>=11.0.2
-asyncio-compat>=0.1.0
 redis>=4.6.0
 
 # Async and utilities
@@ -115,7 +114,6 @@ pymongo>=4.4.1
 
 # Blockchain & Security
 cryptography>=41.0.0
-hashlib2>=1.1.0
 web3>=6.8.0
 
 # =====================================
