@@ -420,6 +420,460 @@ async def enhanced_docs():
     }
 
 
+@app.get("/webapp", tags=["Customer Web App"])
+async def customer_web_app():
+    """Customer self-service web application."""
+    webapp_html = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Agentic LOS - Customer Portal</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+            .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+            .header { text-align: center; color: white; margin-bottom: 40px; }
+            .header h1 { font-size: 3em; margin-bottom: 10px; }
+            .header p { font-size: 1.2em; opacity: 0.9; }
+            .tabs { display: flex; justify-content: center; margin-bottom: 30px; }
+            .tab { background: rgba(255,255,255,0.2); color: white; padding: 15px 30px; margin: 0 5px; border: none; border-radius: 10px; cursor: pointer; font-size: 1.1em; transition: all 0.3s; }
+            .tab.active, .tab:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
+            .tab-content { display: none; background: white; border-radius: 15px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+            .tab-content.active { display: block; }
+            .form-group { margin-bottom: 25px; }
+            .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #333; }
+            .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 1em; transition: border-color 0.3s; }
+            .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #667eea; box-shadow: 0 0 10px rgba(102,126,234,0.3); }
+            .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+            .btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 30px; border: none; border-radius: 8px; font-size: 1.1em; cursor: pointer; transition: all 0.3s; }
+            .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102,126,234,0.4); }
+            .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+            .status-card { background: #f8f9fa; border-left: 5px solid #667eea; padding: 20px; margin: 20px 0; border-radius: 8px; }
+            .status-approved { border-left-color: #28a745; }
+            .status-pending { border-left-color: #ffc107; }
+            .status-rejected { border-left-color: #dc3545; }
+            .progress-bar { background: #e9ecef; height: 20px; border-radius: 10px; margin: 10px 0; overflow: hidden; }
+            .progress-fill { background: linear-gradient(90deg, #667eea, #764ba2); height: 100%; transition: width 0.5s ease; }
+            .chat-container { background: #f8f9fa; border-radius: 10px; height: 400px; display: flex; flex-direction: column; }
+            .chat-messages { flex: 1; padding: 20px; overflow-y: auto; border-bottom: 1px solid #ddd; }
+            .message { margin: 10px 0; padding: 10px 15px; border-radius: 15px; max-width: 80%; }
+            .message.user { background: #667eea; color: white; margin-left: auto; }
+            .message.ai { background: #e9ecef; color: #333; }
+            .chat-input { display: flex; padding: 20px; }
+            .chat-input input { flex: 1; margin-right: 10px; }
+            .alert { padding: 15px; margin: 20px 0; border-radius: 8px; }
+            .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+            .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+            .alert-info { background: #cce7ff; color: #004085; border: 1px solid #b3d7ff; }
+            .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0; }
+            .feature-card { background: #f8f9fa; padding: 20px; border-radius: 10px; text-align: center; }
+            .feature-card h3 { color: #667eea; margin-bottom: 10px; }
+            .qr-code { text-align: center; margin: 20px 0; }
+            .qr-code img { max-width: 200px; border: 2px solid #ddd; border-radius: 10px; }
+            .loading { text-align: center; padding: 40px; }
+            .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #667eea; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto; }
+            @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>🏦 Agentic LOS</h1>
+                <p>AI-Powered Business Loan Platform</p>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('apply')">📝 Apply for Loan</button>
+                <button class="tab" onclick="showTab('track')">📊 Track Application</button>
+                <button class="tab" onclick="showTab('chat')">💬 Get Help</button>
+                <button class="tab" onclick="showTab('mobile')">📱 Mobile Access</button>
+            </div>
+            
+            <!-- Loan Application Tab -->
+            <div id="apply" class="tab-content active">
+                <h2>Apply for Business Loan</h2>
+                <form id="loanApplicationForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="company_name">Company Name *</label>
+                            <input type="text" id="company_name" name="company_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="industry_type">Industry Type *</label>
+                            <select id="industry_type" name="industry_type" required>
+                                <option value="">Select Industry</option>
+                                <option value="technology">Technology</option>
+                                <option value="manufacturing">Manufacturing</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="retail">Retail</option>
+                                <option value="construction">Construction</option>
+                                <option value="professional_services">Professional Services</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="years_in_business">Years in Business *</label>
+                            <input type="number" id="years_in_business" name="years_in_business" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="number_of_employees">Number of Employees *</label>
+                            <input type="number" id="number_of_employees" name="number_of_employees" min="1" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="annual_revenue">Annual Revenue ($) *</label>
+                            <input type="number" id="annual_revenue" name="annual_revenue" min="0" step="1000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="requested_loan_amount">Requested Loan Amount ($) *</label>
+                            <input type="number" id="requested_loan_amount" name="requested_loan_amount" min="1000" step="1000" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="business_address">Business Address *</label>
+                        <input type="text" id="business_address" name="business_address" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="business_description">Business Description *</label>
+                        <textarea id="business_description" name="business_description" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="loan_purpose">Loan Purpose *</label>
+                            <select id="loan_purpose" name="loan_purpose" required>
+                                <option value="">Select Purpose</option>
+                                <option value="working_capital">Working Capital</option>
+                                <option value="equipment_purchase">Equipment Purchase</option>
+                                <option value="expansion">Business Expansion</option>
+                                <option value="real_estate">Real Estate</option>
+                                <option value="refinancing">Refinancing</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="loan_type">Loan Type *</label>
+                            <select id="loan_type" name="loan_type" required>
+                                <option value="">Select Type</option>
+                                <option value="term_loan">Term Loan</option>
+                                <option value="line_of_credit">Line of Credit</option>
+                                <option value="sba_loan">SBA Loan</option>
+                                <option value="equipment_financing">Equipment Financing</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="preferred_term_months">Preferred Term (Months) *</label>
+                            <input type="number" id="preferred_term_months" name="preferred_term_months" min="6" max="360" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="monthly_cash_flow">Monthly Cash Flow ($)</label>
+                            <input type="number" id="monthly_cash_flow" name="monthly_cash_flow" step="1000">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="submitBtn">Submit Application</button>
+                </form>
+                
+                <div id="applicationResult" style="display: none;"></div>
+            </div>
+            
+            <!-- Track Application Tab -->
+            <div id="track" class="tab-content">
+                <h2>Track Your Application</h2>
+                <div class="form-group">
+                    <label for="workflow_id">Application ID</label>
+                    <input type="text" id="workflow_id" placeholder="Enter your application ID">
+                    <button class="btn" onclick="trackApplication()" style="margin-top: 10px;">Track Status</button>
+                </div>
+                
+                <div id="trackingResult"></div>
+            </div>
+            
+            <!-- Chat Tab -->
+            <div id="chat" class="tab-content">
+                <h2>AI Assistant - Get Help</h2>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            <strong>AI Assistant:</strong> Hello! I'm here to help with your loan application. How can I assist you today?
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="handleChatKeyPress(event)">
+                        <button class="btn" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mobile Access Tab -->
+            <div id="mobile" class="tab-content">
+                <h2>Mobile Access</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>📱 Mobile App</h3>
+                        <p>Access your loan application on your mobile device</p>
+                        <div class="form-group">
+                            <input type="text" id="mobile_app_id" placeholder="Enter Application ID">
+                            <button class="btn" onclick="generateQRCode()" style="margin-top: 10px;">Generate QR Code</button>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <h3>📄 Document Upload</h3>
+                        <p>Capture and upload documents using your phone camera</p>
+                        <button class="btn" onclick="showDocumentUpload()">Upload Documents</button>
+                    </div>
+                </div>
+                
+                <div id="qrCodeResult"></div>
+            </div>
+        </div>
+        
+        <script>
+            let currentChatId = null;
+            
+            function showTab(tabName) {
+                // Hide all tabs
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Show selected tab
+                document.getElementById(tabName).classList.add('active');
+                event.target.classList.add('active');
+            }
+            
+            // Loan Application Form Submission
+            document.getElementById('loanApplicationForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+                
+                const formData = new FormData(this);
+                const data = {};
+                for (let [key, value] of formData.entries()) {
+                    data[key] = value;
+                }
+                
+                // Convert numeric fields
+                data.years_in_business = parseInt(data.years_in_business);
+                data.number_of_employees = parseInt(data.number_of_employees);
+                data.annual_revenue = parseFloat(data.annual_revenue);
+                data.requested_loan_amount = parseFloat(data.requested_loan_amount);
+                data.preferred_term_months = parseInt(data.preferred_term_months);
+                if (data.monthly_cash_flow) {
+                    data.monthly_cash_flow = parseFloat(data.monthly_cash_flow);
+                }
+                
+                try {
+                    const response = await fetch('/applications/submit', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        document.getElementById('applicationResult').innerHTML = `
+                            <div class="alert alert-success">
+                                <h3>✅ Application Submitted Successfully!</h3>
+                                <p><strong>Application ID:</strong> ${result.workflow_id}</p>
+                                <p><strong>Status:</strong> ${result.status}</p>
+                                <p><strong>Estimated Processing Time:</strong> ${result.estimated_processing_time}</p>
+                                <p>Please save your Application ID to track your application status.</p>
+                            </div>
+                        `;
+                        this.reset();
+                    } else {
+                        throw new Error(result.detail || 'Application submission failed');
+                    }
+                } catch (error) {
+                    document.getElementById('applicationResult').innerHTML = `
+                        <div class="alert alert-error">
+                            <h3>❌ Submission Failed</h3>
+                            <p>${error.message}</p>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('applicationResult').style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Application';
+            });
+            
+            // Track Application
+            async function trackApplication() {
+                const workflowId = document.getElementById('workflow_id').value.trim();
+                if (!workflowId) {
+                    alert('Please enter an Application ID');
+                    return;
+                }
+                
+                const resultDiv = document.getElementById('trackingResult');
+                resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading application status...</p></div>';
+                
+                try {
+                    const response = await fetch(`/applications/${workflowId}/status`);
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        resultDiv.innerHTML = `
+                            <div class="status-card status-${result.status.toLowerCase().replace('_', '-')}">
+                                <h3>Application Status: ${result.status.replace('_', ' ').toUpperCase()}</h3>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${result.progress_percentage}%"></div>
+                                </div>
+                                <p><strong>Progress:</strong> ${result.progress_percentage}%</p>
+                                ${result.current_step ? `<p><strong>Current Step:</strong> ${result.current_step}</p>` : ''}
+                                ${result.estimated_completion_time ? `<p><strong>Estimated Completion:</strong> ${result.estimated_completion_time}</p>` : ''}
+                                ${result.errors.length > 0 ? `<p><strong>Issues:</strong> ${result.errors.join(', ')}</p>` : ''}
+                            </div>
+                        `;
+                    } else {
+                        throw new Error(result.detail || 'Failed to fetch application status');
+                    }
+                } catch (error) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-error">
+                            <h3>❌ Error</h3>
+                            <p>${error.message}</p>
+                        </div>
+                    `;
+                }
+            }
+            
+            // Chat functionality
+            async function initChat() {
+                if (currentChatId) return;
+                
+                try {
+                    const response = await fetch('/chat/WEBAPP-USER/start', {
+                        method: 'POST'
+                    });
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        currentChatId = result.chat_session.chat_id;
+                    }
+                } catch (error) {
+                    console.error('Failed to initialize chat:', error);
+                }
+            }
+            
+            async function sendMessage() {
+                const input = document.getElementById('chatInput');
+                const message = input.value.trim();
+                if (!message) return;
+                
+                // Add user message to chat
+                const messagesDiv = document.getElementById('chatMessages');
+                messagesDiv.innerHTML += `<div class="message user"><strong>You:</strong> ${message}</div>`;
+                
+                input.value = '';
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                
+                // Initialize chat if needed
+                if (!currentChatId) {
+                    await initChat();
+                }
+                
+                try {
+                    const response = await fetch(`/chat/${currentChatId}/message`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ message: message })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        messagesDiv.innerHTML += `<div class="message ai"><strong>AI Assistant:</strong> ${result.response.message}</div>`;
+                    } else {
+                        messagesDiv.innerHTML += `<div class="message ai"><strong>AI Assistant:</strong> I'm sorry, I'm having trouble responding right now. Please try again.</div>`;
+                    }
+                } catch (error) {
+                    messagesDiv.innerHTML += `<div class="message ai"><strong>AI Assistant:</strong> I'm sorry, I'm having trouble responding right now. Please try again.</div>`;
+                }
+                
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }
+            
+            function handleChatKeyPress(event) {
+                if (event.key === 'Enter') {
+                    sendMessage();
+                }
+            }
+            
+            // Generate QR Code
+            async function generateQRCode() {
+                const appId = document.getElementById('mobile_app_id').value.trim();
+                if (!appId) {
+                    alert('Please enter an Application ID');
+                    return;
+                }
+                
+                const resultDiv = document.getElementById('qrCodeResult');
+                resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Generating QR code...</p></div>';
+                
+                try {
+                    const response = await fetch(`/mobile/qr/${appId}`);
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        resultDiv.innerHTML = `
+                            <div class="qr-code">
+                                <h3>📱 Mobile Access QR Code</h3>
+                                <img src="data:image/png;base64,${result.qr_code_base64}" alt="QR Code">
+                                <p><strong>Application ID:</strong> ${result.application_id}</p>
+                                <p>Scan this QR code with your mobile device to access your loan application.</p>
+                            </div>
+                        `;
+                    } else {
+                        throw new Error(result.detail || 'Failed to generate QR code');
+                    }
+                } catch (error) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-error">
+                            <h3>❌ Error</h3>
+                            <p>${error.message}</p>
+                        </div>
+                    `;
+                }
+            }
+            
+            function showDocumentUpload() {
+                alert('Document upload feature - In a real implementation, this would open a file upload interface or camera capture.');
+            }
+        </script>
+    </body>
+    </html>
+    """
+    
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(content=webapp_html)
+
+
 @app.get("/dashboard", tags=["Dashboard"])
 async def dashboard():
     """Real-time dashboard for loan portfolio monitoring."""
@@ -522,9 +976,17 @@ async def dashboard():
         </div>
         
         <div class="card" style="margin-top: 20px;">
-            <h3>👤 Customer Experience Demo</h3>
+            <h3>🌐 Customer Web Application</h3>
             <div class="api-links">
-                <a href="/customer/DEMO-CUSTOMER/portal/dashboard">🖥️ Customer Portal</a>
+                <a href="/webapp" style="background: #28a745; font-size: 1.2em;">🚀 Launch Customer Web App</a>
+            </div>
+            <p style="margin-top: 15px; color: #666;">Complete self-service portal for customers to apply for loans, track applications, chat with AI, and access mobile features.</p>
+        </div>
+        
+        <div class="card" style="margin-top: 20px;">
+            <h3>👤 API Demo Endpoints</h3>
+            <div class="api-links">
+                <a href="/customer/DEMO-CUSTOMER/portal/dashboard">🖥️ Customer Portal API</a>
                 <a href="/mobile/qr/DEMO-APPLICATION">📱 Mobile QR Code</a>
                 <a href="/chat/DEMO-CUSTOMER/start">💬 Start Live Chat</a>
                 <a href="/portfolio/risk-dashboard">📊 Risk Dashboard</a>

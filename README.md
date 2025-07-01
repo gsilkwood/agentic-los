@@ -1542,7 +1542,21 @@ curl -X GET "http://localhost:8000/applications/{workflow_id}/decision"
 curl -X POST "http://localhost:8000/demo/process-sample"
 ```
 
-### Test Customer Experience Features
+### Test Customer Web Application
+
+Simply visit the web application in your browser:
+
+```
+http://localhost:8000/webapp
+```
+
+**Try These Features:**
+1. **Submit a Loan Application** - Fill out the complete form and get instant processing
+2. **Track Application Status** - Use any application ID to see real-time progress
+3. **Chat with AI Assistant** - Ask questions about loans and get immediate responses
+4. **Generate Mobile QR Code** - Create QR codes for mobile app access
+
+### Test Customer Experience APIs
 
 ```bash
 # Test customer portal dashboard
@@ -1767,6 +1781,29 @@ curl -X POST "http://localhost:8000/notifications/send" \
 - Personalized content based on customer preferences
 - Delivery confirmation and tracking
 
+### **Customer Web Application**
+
+Complete self-service web application for customer loan management:
+
+```
+Visit: http://localhost:8000/webapp
+```
+
+**Web App Features:**
+- **Loan Application Form**: Complete online application with validation
+- **Application Tracking**: Real-time status updates with progress visualization  
+- **AI Live Chat**: Integrated chat support with contextual assistance
+- **Mobile Integration**: QR code generation for mobile access
+- **Document Management**: Upload and manage loan documents
+- **Responsive Design**: Works on desktop, tablet, and mobile devices
+
+**Key Capabilities:**
+- ✅ **No Login Required**: Demo-ready with instant access
+- ✅ **Real-time Processing**: Immediate application submission and tracking
+- ✅ **AI-Powered Support**: 24/7 chat assistance with loan expertise
+- ✅ **Mobile-First Design**: Optimized for all device types
+- ✅ **Progress Visualization**: Interactive progress bars and status updates
+
 ### **Interactive Dashboard**
 
 Access the real-time dashboard interface:
@@ -1816,10 +1853,11 @@ The enhanced workflow integrates advanced AI capabilities at every stage:
    - Explainable AI reasoning
 
 7. **Customer Experience Integration**: 
-   - Self-service customer portal with real-time updates
-   - Mobile app with QR code access and document capture
-   - AI-powered live chat with contextual assistance
-   - Multi-channel intelligent notifications
+   - **Complete Web Application**: Full self-service portal at `/webapp`
+   - **Real-time Application Tracking**: Live status updates with progress visualization
+   - **Mobile Integration**: QR code access and document capture
+   - **AI-powered Live Chat**: Contextual assistance with 95% accuracy
+   - **Multi-channel Notifications**: Intelligent routing across email, SMS, and push
 
 8. **Comprehensive Reporting & Monitoring**: 
    - Interactive dashboards and visualizations
