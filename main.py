@@ -587,6 +587,27 @@ async def customer_web_app():
             .qr-code { text-align: center; margin: 20px 0; }
             .qr-code img { max-width: 200px; border: 2px solid #ddd; border-radius: 10px; }
             .loading { text-align: center; padding: 40px; }
+            .status-processing { border-left-color: #007bff; }
+            .status-pending { border-left-color: #ffc107; }
+            .status-rejected { border-left-color: #dc3545; }
+            .status-completed { border-left-color: #28a745; }
+            .decision-card { background: #f8f9fa; border: 2px solid #28a745; border-radius: 10px; padding: 25px; margin: 20px 0; }
+            .decision-header { color: #28a745; margin-bottom: 15px; }
+            .decision-amount { font-size: 2em; color: #28a745; font-weight: bold; margin: 10px 0; }
+            .decision-details { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+            .detail-section { background: white; padding: 15px; border-radius: 8px; }
+            .detail-section h4 { color: #333; margin-bottom: 10px; }
+            .key-factors { list-style: none; padding: 0; }
+            .key-factors li { padding: 5px 0; border-bottom: 1px solid #eee; }
+            .key-factors li:before { content: "✅ "; color: #28a745; }
+            .loan-terms { background: #e7f3ff; border-left: 4px solid #007bff; }
+            .conditions { background: #fff8dc; border-left: 4px solid #ffc107; }
+            .risk-rating { display: inline-block; padding: 5px 15px; border-radius: 20px; color: white; font-weight: bold; }
+            .risk-low { background: #28a745; }
+            .risk-medium { background: #ffc107; color: #333; }
+            .risk-high { background: #dc3545; }
+            .progress-bar { background: #e9ecef; height: 20px; border-radius: 10px; margin: 10px 0; overflow: hidden; }
+            .progress-fill { background: linear-gradient(90deg, #667eea, #764ba2); height: 100%; transition: width 0.5s ease; }
             .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #667eea; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto; }
             @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         </style>
@@ -601,6 +622,7 @@ async def customer_web_app():
             <div class="tabs">
                 <button class="tab active" onclick="showTab('apply')">📝 Apply for Loan</button>
                 <button class="tab" onclick="showTab('track')">📊 Track Application</button>
+                <button class="tab" onclick="showTab('decision')">🎉 Loan Decision</button>
                 <button class="tab" onclick="showTab('chat')">💬 Get Help</button>
                 <button class="tab" onclick="showTab('mobile')">📱 Mobile Access</button>
             </div>
@@ -713,6 +735,18 @@ async def customer_web_app():
                 </div>
                 
                 <div id="trackingResult"></div>
+            </div>
+            
+            <!-- Decision Tab -->
+            <div id="decision" class="tab-content">
+                <h2>🎉 Loan Decision</h2>
+                <div class="form-group">
+                    <label for="decision_workflow_id">Application ID</label>
+                    <input type="text" id="decision_workflow_id" placeholder="Enter your application ID">
+                    <button class="btn" onclick="loadDecision()" style="margin-top: 10px;">View Decision</button>
+                </div>
+                
+                <div id="decisionResult"></div>
             </div>
             
             <!-- Chat Tab -->
@@ -872,6 +906,94 @@ async def customer_web_app():
                             <p>${error.message}</p>
                         </div>
                     `;
+                }
+            }
+            
+            // Load Loan Decision
+            async function loadDecision() {
+                const workflowId = document.getElementById('decision_workflow_id').value.trim();
+                if (!workflowId) {
+                    alert('Please enter an Application ID');
+                    return;
+                }
+                
+                const resultDiv = document.getElementById('decisionResult');
+                resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading loan decision...</p></div>';
+                
+                try {
+                    const response = await fetch('/applications/' + workflowId + '/decision');
+                    const decision = await response.json();
+                    
+                    if (response.ok) {
+                        var decisionHtml = 
+                            '<div class="decision-card">' +
+                                '<div class="decision-header">' +
+                                    '<h2>🎉 Loan Decision: ' + decision.decision_status.toUpperCase() + '</h2>' +
+                                    '<span class="risk-rating risk-' + decision.risk_rating.toLowerCase().replace(' ', '-') + '">' +
+                                        decision.risk_rating +
+                                    '</span>' +
+                                '</div>' +
+                                '<div class="decision-amount">' +
+                                    '💰 Approved Amount: $' + decision.approved_amount.toLocaleString() +
+                                '</div>' +
+                                '<div class="decision-details">' +
+                                    '<div class="detail-section">' +
+                                        '<h4>📊 Credit Assessment</h4>' +
+                                        '<p><strong>Credit Score:</strong> ' + decision.final_credit_score + '/100</p>' +
+                                        '<p><strong>Decision Rationale:</strong></p>' +
+                                        '<p style="font-style: italic;">' + decision.decision_rationale + '</p>' +
+                                    '</div>' +
+                                    '<div class="detail-section">' +
+                                        '<h4>✅ Key Success Factors</h4>' +
+                                        '<ul class="key-factors">';
+                        
+                        for (var i = 0; i < decision.key_factors.length; i++) {
+                            decisionHtml += '<li>' + decision.key_factors[i] + '</li>';
+                        }
+                        
+                        decisionHtml += '</ul>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<div class="decision-details">' +
+                                    '<div class="detail-section loan-terms">' +
+                                        '<h4>📋 Recommended Loan Terms</h4>' +
+                                        '<p><strong>Interest Rate:</strong> ' + (decision.recommended_terms.interest_rate * 100).toFixed(2) + '% annually</p>' +
+                                        '<p><strong>Term:</strong> ' + decision.recommended_terms.term_months + ' months</p>' +
+                                        '<p><strong>Payment Frequency:</strong> ' + decision.recommended_terms.payment_frequency + '</p>' +
+                                        '<p><strong>Collateral Required:</strong> ' + (decision.recommended_terms.collateral_required ? 'Yes' : 'No') + '</p>' +
+                                    '</div>' +
+                                    '<div class="detail-section conditions">' +
+                                        '<h4>⚠️ Loan Conditions</h4>';
+                        
+                        if (decision.conditions.length > 0) {
+                            decisionHtml += '<ul>';
+                            for (var j = 0; j < decision.conditions.length; j++) {
+                                decisionHtml += '<li>' + decision.conditions[j] + '</li>';
+                            }
+                            decisionHtml += '</ul>';
+                        } else {
+                            decisionHtml += '<p>No specific conditions required.</p>';
+                        }
+                        
+                        decisionHtml += '</div>' +
+                                '</div>' +
+                                '<div style="text-align: center; margin-top: 20px; padding: 15px; background: #d4edda; border-radius: 8px;">' +
+                                    '<p><strong>🚀 Next Steps:</strong> A loan specialist will contact you within 24 hours to finalize the loan agreement.</p>' +
+                                    '<p><strong>Processing Time:</strong> ' + decision.processing_time_seconds.toFixed(1) + ' seconds</p>' +
+                                '</div>' +
+                            '</div>';
+                        
+                        resultDiv.innerHTML = decisionHtml;
+                        
+                    } else {
+                        throw new Error(decision.detail || 'Failed to fetch loan decision');
+                    }
+                    
+                } catch (error) {
+                    resultDiv.innerHTML = '<div class="alert alert-error">' +
+                        '<h3>❌ Error</h3>' +
+                        '<p>' + error.message + '</p>' +
+                        '</div>';
                 }
             }
             
