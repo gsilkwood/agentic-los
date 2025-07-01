@@ -3,7 +3,7 @@ import os
 import asyncio
 from typing import Dict, Any, List, Optional
 from datetime import datetime
-from fastapi import FastAPI, HTTPException, UploadFile, File, BackgroundTasks
+from fastapi import FastAPI, HTTPException, UploadFile, File, BackgroundTasks, Body
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import uvicorn
@@ -489,6 +489,17 @@ async def dashboard():
             </div>
             
             <div class="card">
+                <h3>👤 Customer Experience</h3>
+                <ul class="feature-list">
+                    <li>🖥️ Self-Service Portal: <span class="feature-enabled">Available</span></li>
+                    <li>📱 Mobile App Access: <span class="feature-enabled">QR Code Ready</span></li>
+                    <li>💬 AI Live Chat: <span class="feature-enabled">24/7 Support</span></li>
+                    <li>🔔 Smart Notifications: <span class="feature-enabled">Multi-Channel</span></li>
+                    <li>📄 Mobile Document Capture: <span class="feature-enabled">OCR Enabled</span></li>
+                </ul>
+            </div>
+            
+            <div class="card">
                 <h3>💰 Portfolio Health</h3>
                 <div class="metric status-green">$12.4M</div>
                 <p>Total Portfolio Value</p>
@@ -510,6 +521,17 @@ async def dashboard():
             </div>
         </div>
         
+        <div class="card" style="margin-top: 20px;">
+            <h3>👤 Customer Experience Demo</h3>
+            <div class="api-links">
+                <a href="/customer/DEMO-CUSTOMER/portal/dashboard">🖥️ Customer Portal</a>
+                <a href="/mobile/qr/DEMO-APPLICATION">📱 Mobile QR Code</a>
+                <a href="/chat/DEMO-CUSTOMER/start">💬 Start Live Chat</a>
+                <a href="/portfolio/risk-dashboard">📊 Risk Dashboard</a>
+                <a href="/market-data/current">📈 Market Data</a>
+            </div>
+        </div>
+        
         <script>
             // Auto-refresh every 30 seconds
             setTimeout(function(){
@@ -525,6 +547,193 @@ async def dashboard():
 
 
 # Enhanced Feature Endpoints
+
+# Customer Experience Platform Endpoints
+@app.get("/customer/{customer_id}/portal/dashboard", tags=["Customer Experience", "Self-Service Portal"])
+async def get_customer_dashboard(customer_id: str) -> Dict[str, Any]:
+    """Get comprehensive customer portal dashboard with real-time application updates."""
+    try:
+        from enhancements.customer_experience import CustomerPortalFramework
+        
+        portal = CustomerPortalFramework()
+        dashboard_data = await portal.get_customer_dashboard(customer_id)
+        
+        return {
+            "success": True,
+            "customer_id": customer_id,
+            "dashboard": dashboard_data,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error("Customer dashboard failed", customer_id=customer_id, error=str(e))
+        raise HTTPException(status_code=500, detail=f"Dashboard unavailable: {str(e)}")
+
+
+@app.post("/customer/{customer_id}/portal/session", tags=["Customer Experience", "Authentication"])
+async def create_portal_session(customer_id: str) -> Dict[str, Any]:
+    """Create authenticated customer portal session."""
+    try:
+        from enhancements.customer_experience import CustomerPortalFramework
+        
+        portal = CustomerPortalFramework()
+        session_data = portal.create_customer_portal_session(customer_id)
+        
+        return {
+            "success": True,
+            "session": session_data,
+            "portal_url": f"/customer/{customer_id}/portal/dashboard",
+            "expires_in_hours": 24
+        }
+        
+    except Exception as e:
+        logger.error("Portal session creation failed", customer_id=customer_id, error=str(e))
+        raise HTTPException(status_code=500, detail=f"Session creation failed: {str(e)}")
+
+
+@app.get("/mobile/qr/{application_id}", tags=["Customer Experience", "Mobile App"])
+async def generate_mobile_qr_code(application_id: str) -> Dict[str, Any]:
+    """Generate QR code for mobile app access to loan application."""
+    try:
+        from enhancements.customer_experience import MobileApplicationFramework
+        
+        mobile = MobileApplicationFramework()
+        qr_code_data = await mobile.generate_mobile_qr_code(application_id)
+        
+        return {
+            "success": True,
+            "application_id": application_id,
+            "qr_code_base64": qr_code_data,
+            "mobile_url": f"/mobile/app/{application_id}",
+            "instructions": "Scan this QR code with your mobile device to access the loan application"
+        }
+        
+    except Exception as e:
+        logger.error("QR code generation failed", application_id=application_id, error=str(e))
+        raise HTTPException(status_code=500, detail=f"QR code generation failed: {str(e)}")
+
+
+@app.post("/mobile/{customer_id}/document-capture", tags=["Customer Experience", "Mobile Document Capture"])
+async def mobile_document_capture(
+    customer_id: str,
+    image_data: str = Body(..., embed=True)
+) -> Dict[str, Any]:
+    """Process document captured via mobile app camera."""
+    try:
+        from enhancements.customer_experience import MobileApplicationFramework
+        
+        mobile = MobileApplicationFramework()
+        processing_result = await mobile.mobile_document_capture(customer_id, image_data)
+        
+        return {
+            "success": True,
+            "customer_id": customer_id,
+            "processing_result": processing_result,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error("Mobile document capture failed", customer_id=customer_id, error=str(e))
+        raise HTTPException(status_code=500, detail=f"Document capture failed: {str(e)}")
+
+
+@app.post("/chat/{customer_id}/start", tags=["Customer Experience", "Live Chat"])
+async def start_chat_session(customer_id: str) -> Dict[str, Any]:
+    """Start AI-powered live chat session for customer support."""
+    try:
+        from enhancements.customer_experience import LiveChatFramework
+        
+        chat = LiveChatFramework()
+        chat_session = await chat.initiate_chat_session(customer_id)
+        
+        return {
+            "success": True,
+            "customer_id": customer_id,
+            "chat_session": chat_session,
+            "websocket_url": f"/ws/chat/{chat_session['chat_id']}",
+            "features": [
+                "AI-powered responses",
+                "Contextual loan information",
+                "Human handoff available",
+                "Real-time application updates"
+            ]
+        }
+        
+    except Exception as e:
+        logger.error("Chat session start failed", customer_id=customer_id, error=str(e))
+        raise HTTPException(status_code=500, detail=f"Chat session failed: {str(e)}")
+
+
+@app.post("/chat/{chat_id}/message", tags=["Customer Experience", "Live Chat"])
+async def send_chat_message(
+    chat_id: str,
+    message: str = Body(..., embed=True)
+) -> Dict[str, Any]:
+    """Send message in live chat session and get AI response."""
+    try:
+        from enhancements.customer_experience import LiveChatFramework
+        
+        chat = LiveChatFramework()
+        ai_response = await chat.process_chat_message(chat_id, message)
+        
+        return {
+            "success": True,
+            "chat_id": chat_id,
+            "response": ai_response,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error("Chat message processing failed", chat_id=chat_id, error=str(e))
+        raise HTTPException(status_code=500, detail=f"Chat message failed: {str(e)}")
+
+
+@app.post("/notifications/send", tags=["Customer Experience", "Notifications"])
+async def send_customer_notification(
+    customer_id: str = Body(...),
+    notification_type: str = Body(...),
+    message: str = Body(...),
+    urgency: str = Body(default="normal")
+) -> Dict[str, Any]:
+    """Send intelligent notification to customer via optimal channel."""
+    try:
+        from enhancements.customer_experience import (
+            AdvancedCommunicationFramework, 
+            CustomerProfile, 
+            NotificationChannel
+        )
+        
+        # Mock customer profile (in production, fetch from database)
+        customer_profile = CustomerProfile(
+            customer_id=customer_id,
+            business_name="Business Customer",
+            email="customer@business.com",
+            phone="+1-555-123-4567",
+            notification_preferences=[NotificationChannel.EMAIL, NotificationChannel.SMS]
+        )
+        
+        communication = AdvancedCommunicationFramework()
+        notification_data = {
+            "type": notification_type,
+            "message": message,
+            "urgency": urgency,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+        await communication.send_intelligent_notification(customer_profile, notification_data)
+        
+        return {
+            "success": True,
+            "customer_id": customer_id,
+            "notification_sent": True,
+            "delivery_channels": ["email", "sms"],
+            "timestamp": datetime.now().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error("Notification sending failed", customer_id=customer_id, error=str(e))
+        raise HTTPException(status_code=500, detail=f"Notification failed: {str(e)}")
+
 
 @app.get("/market-data/current", tags=["Enhanced Features", "Real-time Data"])
 async def get_current_market_data() -> Dict[str, Any]:

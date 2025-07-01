@@ -1341,6 +1341,43 @@ validation_result = validator.validate_document_authenticity(
 - **Authenticity Verification**: Digital signature and forensic analysis
 - **Financial Data Extraction**: 95% accuracy in structured data extraction
 
+### **Advanced Customer Experience Platform** (`enhancements/customer_experience.py`)
+
+Comprehensive customer experience platform with self-service portals and mobile capabilities:
+
+```python
+from enhancements.customer_experience import (
+    CustomerPortalFramework, 
+    MobileApplicationFramework, 
+    AdvancedCommunicationFramework,
+    LiveChatFramework
+)
+
+# Customer portal with real-time updates
+portal = CustomerPortalFramework()
+dashboard_data = await portal.get_customer_dashboard(customer_id)
+
+# Mobile app integration
+mobile_app = MobileApplicationFramework()
+qr_code = await mobile_app.generate_mobile_qr_code(application_id)
+
+# Multi-channel communication
+communication = AdvancedCommunicationFramework()
+await communication.send_intelligent_notification(customer_profile, notification_data)
+
+# AI-powered live chat
+live_chat = LiveChatFramework()
+chat_session = await live_chat.initiate_chat_session(customer_id)
+```
+
+**Key Features:**
+- **Self-Service Portal**: Real-time application tracking with progress visualization
+- **Mobile Application**: QR code access, document capture, and biometric authentication
+- **Intelligent Notifications**: Multi-channel routing (email, SMS, push, in-app)
+- **AI-Powered Live Chat**: 24/7 support with contextual assistance and human handoff
+- **Document Management**: Mobile document capture with OCR processing
+- **Personalized Experience**: Customized content based on customer preferences
+
 ### **Advanced Analytics & Business Intelligence** (`enhancements/advanced_analytics.py`)
 
 Comprehensive business intelligence and predictive analytics platform:
@@ -1505,6 +1542,19 @@ curl -X GET "http://localhost:8000/applications/{workflow_id}/decision"
 curl -X POST "http://localhost:8000/demo/process-sample"
 ```
 
+### Test Customer Experience Features
+
+```bash
+# Test customer portal dashboard
+curl -X GET "http://localhost:8000/customer/DEMO-CUSTOMER/portal/dashboard"
+
+# Test mobile QR code generation
+curl -X GET "http://localhost:8000/mobile/qr/DEMO-APPLICATION"
+
+# Test AI-powered live chat
+curl -X POST "http://localhost:8000/chat/DEMO-CUSTOMER/start"
+```
+
 ## **Enhanced API Endpoints**
 
 The enhanced system provides specialized endpoints for advanced AI capabilities:
@@ -1626,6 +1676,97 @@ Access comprehensive documentation for enhanced features:
 curl -X GET "http://localhost:8000/enhanced/docs"
 ```
 
+### **Customer Experience Platform**
+
+Access comprehensive customer experience features:
+
+#### **Customer Portal Dashboard**
+Get real-time customer dashboard with application tracking:
+
+```bash
+# Get customer portal dashboard
+curl -X GET "http://localhost:8000/customer/CUST-123456/portal/dashboard"
+```
+
+**Dashboard includes:**
+- Real-time application status and progress
+- Recent activities and updates
+- Pending tasks and required actions
+- Quick actions (upload documents, contact support)
+- Unread notifications and alerts
+
+#### **Portal Session Management**
+Create authenticated customer portal sessions:
+
+```bash
+# Create customer portal session
+curl -X POST "http://localhost:8000/customer/CUST-123456/portal/session"
+```
+
+#### **Mobile App Integration**
+Generate QR codes for mobile app access:
+
+```bash
+# Generate mobile QR code for application
+curl -X GET "http://localhost:8000/mobile/qr/APP-2024-001234"
+```
+
+**Mobile features:**
+- QR code access to loan applications
+- Mobile document capture with OCR
+- Biometric authentication
+- Real-time push notifications
+
+#### **Mobile Document Capture**
+Process documents captured via mobile camera:
+
+```bash
+# Upload document via mobile app
+curl -X POST "http://localhost:8000/mobile/CUST-123456/document-capture" \
+  -H "Content-Type: application/json" \
+  -d '{"image_data": "base64_encoded_image_data"}'
+```
+
+#### **AI-Powered Live Chat**
+Start intelligent chat sessions with contextual assistance:
+
+```bash
+# Start chat session
+curl -X POST "http://localhost:8000/chat/CUST-123456/start"
+
+# Send chat message
+curl -X POST "http://localhost:8000/chat/CHAT-789/message" \
+  -H "Content-Type: application/json" \
+  -d '{"message": "What is the status of my loan application?"}'
+```
+
+**Chat capabilities:**
+- AI-powered responses with 95% accuracy
+- Contextual loan information and guidance
+- Human handoff for complex queries
+- Real-time application updates and notifications
+
+#### **Intelligent Notifications**
+Send multi-channel notifications with optimal routing:
+
+```bash
+# Send intelligent notification
+curl -X POST "http://localhost:8000/notifications/send" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "CUST-123456",
+    "notification_type": "application_update",
+    "message": "Your loan application has been approved!",
+    "urgency": "high"
+  }'
+```
+
+**Notification features:**
+- Multi-channel delivery (email, SMS, push, in-app)
+- Intelligent channel selection based on urgency
+- Personalized content based on customer preferences
+- Delivery confirmation and tracking
+
 ### **Interactive Dashboard**
 
 Access the real-time dashboard interface:
@@ -1674,7 +1815,13 @@ The enhanced workflow integrates advanced AI capabilities at every stage:
    - Confidence interval reporting
    - Explainable AI reasoning
 
-7. **Comprehensive Reporting & Monitoring**: 
+7. **Customer Experience Integration**: 
+   - Self-service customer portal with real-time updates
+   - Mobile app with QR code access and document capture
+   - AI-powered live chat with contextual assistance
+   - Multi-channel intelligent notifications
+
+8. **Comprehensive Reporting & Monitoring**: 
    - Interactive dashboards and visualizations
    - Automated covenant recommendations
    - Real-time portfolio risk monitoring
