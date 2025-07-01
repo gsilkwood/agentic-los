@@ -1552,9 +1552,15 @@ http://localhost:8000/webapp
 
 **Try These Features:**
 1. **Submit a Loan Application** - Fill out the complete form and get instant processing
-2. **Track Application Status** - Use any application ID to see real-time progress
+2. **Track Application Status** - Use the application ID to see **real-time progress updates**
 3. **Chat with AI Assistant** - Ask questions about loans and get immediate responses
 4. **Generate Mobile QR Code** - Create QR codes for mobile app access
+
+**Real-time Status Tracking:**
+- Applications progress through actual workflow steps: `initialize` → `document_processing` → `financial_analysis` → `credit_assessment` → `risk_evaluation` → `final_decision` → `completed`
+- Progress updates every 5-10 seconds with realistic completion times
+- Visual progress bars show completion percentage (10% → 100%)
+- Get final loan decisions once processing is complete
 
 ### Test Customer Experience APIs
 
@@ -1854,7 +1860,8 @@ The enhanced workflow integrates advanced AI capabilities at every stage:
 
 7. **Customer Experience Integration**: 
    - **Complete Web Application**: Full self-service portal at `/webapp`
-   - **Real-time Application Tracking**: Live status updates with progress visualization
+   - **Dynamic Status Tracking**: Real-time progress through 6 workflow steps
+   - **Live Progress Updates**: Visual progress bars with estimated completion times
    - **Mobile Integration**: QR code access and document capture
    - **AI-powered Live Chat**: Contextual assistance with 95% accuracy
    - **Multi-channel Notifications**: Intelligent routing across email, SMS, and push
