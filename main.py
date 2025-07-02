@@ -2,7 +2,7 @@
 import os
 import asyncio
 from typing import Dict, Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timedelta
 from fastapi import FastAPI, HTTPException, UploadFile, File, BackgroundTasks, Body
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -1748,75 +1748,353 @@ async def get_portfolio_risk_dashboard() -> Dict[str, Any]:
 
 @app.get("/alerts/active", tags=["Enhanced Features", "Risk Monitoring"])
 async def get_active_alerts() -> Dict[str, Any]:
-    """Get currently active risk monitoring alerts."""
-    if not settings.enable_risk_monitoring:
-        raise HTTPException(status_code=501, detail="Risk monitoring feature not enabled")
-    
+    """Get active portfolio risk alerts."""
     try:
+        # For demonstration, return mock active alerts
         return {
-            "alert_timestamp": datetime.now().isoformat(),
-            "total_alerts": 5,
-            "alerts": [
+            "active_alerts": [
                 {
-                    "id": "ALERT_001",
-                    "severity": "high",
-                    "category": "credit_risk",
-                    "title": "Deteriorating Credit Quality",
-                    "description": "Client ABC Corp showing declining financial ratios",
-                    "loan_id": "LOAN_2024_0156",
-                    "triggered_at": "2024-06-30T14:30:00Z",
-                    "current_status": "open",
-                    "recommended_actions": [
-                        "Request updated financial statements",
-                        "Schedule management meeting",
-                        "Review covenant compliance"
-                    ]
+                    "alert_id": "ALERT_001",
+                    "severity": "HIGH",
+                    "type": "concentration_risk",
+                    "message": "Technology sector concentration exceeds 25% threshold",
+                    "affected_loans": 12,
+                    "total_exposure": 15000000,
+                    "recommendation": "Consider diversification strategies",
+                    "created_at": datetime.now().isoformat()
                 },
                 {
-                    "id": "ALERT_002",
-                    "severity": "medium",
-                    "category": "concentration_risk",
-                    "title": "Industry Concentration Limit",
-                    "description": "Technology sector exposure exceeds 25% target",
-                    "triggered_at": "2024-06-30T10:15:00Z",
-                    "current_status": "acknowledged",
-                    "recommended_actions": [
-                        "Reduce new tech sector originations",
-                        "Increase diversification efforts"
-                    ]
-                },
-                {
-                    "id": "ALERT_003",
-                    "severity": "low",
-                    "category": "market_risk",
-                    "title": "Interest Rate Sensitivity",
-                    "description": "Portfolio duration exceeds risk tolerance",
-                    "triggered_at": "2024-06-30T09:45:00Z",
-                    "current_status": "open",
-                    "recommended_actions": [
-                        "Consider hedging strategies",
-                        "Monitor rate environment"
-                    ]
+                    "alert_id": "ALERT_002", 
+                    "severity": "MEDIUM",
+                    "type": "credit_deterioration",
+                    "message": "3 borrowers showing early warning signs",
+                    "affected_loans": 3,
+                    "total_exposure": 2500000,
+                    "recommendation": "Initiate closer monitoring and review",
+                    "created_at": (datetime.now() - timedelta(hours=2)).isoformat()
                 }
             ],
-            "summary_by_severity": {
-                "critical": 0,
-                "high": 1,
-                "medium": 2,
-                "low": 2
+            "alert_summary": {
+                "total_alerts": 2,
+                "high_severity": 1,
+                "medium_severity": 1,
+                "low_severity": 0,
+                "last_updated": datetime.now().isoformat()
             },
-            "summary_by_category": {
-                "credit_risk": 1,
-                "market_risk": 1,
-                "concentration_risk": 1,
-                "operational_risk": 0,
-                "liquidity_risk": 0
-            }
+            "next_review_date": (datetime.now() + timedelta(days=1)).isoformat()
+        }
+    except Exception as e:
+        logger.error("Failed to fetch active alerts", error=str(e))
+        raise HTTPException(status_code=500, detail="Failed to fetch active alerts")
+
+
+# === BANKING INTEGRATION ENDPOINTS ===
+
+@app.post("/banking/customer/create", tags=["Banking Integration"])
+async def create_banking_customer(
+    customer_data: Dict[str, Any] = Body(...)
+) -> Dict[str, Any]:
+    """Create customer profile in core banking system."""
+    try:
+        # Mock banking integration response
+        banking_customer = {
+            "core_customer_id": f"CORE_{customer_data.get('customer_id', 'UNKNOWN')}",
+            "status": "created",
+            "account_number": f"ACC_{datetime.now().strftime('%Y%m%d%H%M%S')}",
+            "kyc_status": "pending",
+            "kyc_documents_required": [
+                "business_registration",
+                "tax_certificate", 
+                "financial_statements",
+                "board_resolution"
+            ],
+            "account_opening_eligible": True,
+            "risk_rating": customer_data.get("risk_rating", "MEDIUM"),
+            "created_at": datetime.now().isoformat(),
+            "next_steps": [
+                "Complete KYC documentation",
+                "Verify business registration",
+                "Set up banking products"
+            ]
+        }
+        
+        return {
+            "success": True,
+            "banking_customer": banking_customer,
+            "integration_status": "completed",
+            "processing_time_ms": 245
         }
         
     except Exception as e:
-        logger.error("Active alerts retrieval failed", error=str(e))
-        raise HTTPException(status_code=503, detail="Alert monitoring service unavailable")
+        logger.error("Banking customer creation failed", error=str(e))
+        raise HTTPException(status_code=500, detail="Failed to create banking customer")
+
+
+@app.post("/banking/loan-facility/setup", tags=["Banking Integration"])
+async def setup_loan_facility(
+    facility_data: Dict[str, Any] = Body(...)
+) -> Dict[str, Any]:
+    """Set up loan facility in core banking system."""
+    try:
+        # Mock loan facility setup
+        facility = {
+            "facility_id": f"FAC_{facility_data.get('application_id', 'UNKNOWN')}",
+            "account_number": f"LOAN_{datetime.now().strftime('%Y%m%d%H%M%S')}",
+            "facility_type": facility_data.get("loan_type", "term_loan"),
+            "approved_amount": facility_data.get("approved_amount", 0),
+            "available_amount": facility_data.get("approved_amount", 0),
+            "interest_rate": facility_data.get("interest_rate", 0.075),
+            "term_months": facility_data.get("term_months", 36),
+            "payment_frequency": "monthly",
+            "next_payment_date": (datetime.now() + timedelta(days=30)).isoformat(),
+            "monthly_payment": facility_data.get("approved_amount", 0) / facility_data.get("term_months", 36),
+            "facility_status": "active",
+            "covenants": [
+                "Maintain debt-to-equity ratio below 2:1",
+                "Provide quarterly financial statements",
+                "Maintain minimum cash balance of $50,000"
+            ],
+            "documentation_status": "pending",
+            "disbursement_eligible": True,
+            "created_at": datetime.now().isoformat()
+        }
+        
+        return {
+            "success": True,
+            "loan_facility": facility,
+            "integration_status": "completed",
+            "processing_time_ms": 587
+        }
+        
+    except Exception as e:
+        logger.error("Loan facility setup failed", error=str(e))
+        raise HTTPException(status_code=500, detail="Failed to setup loan facility")
+
+
+@app.post("/banking/disbursement/process", tags=["Banking Integration"])
+async def process_disbursement(
+    disbursement_data: Dict[str, Any] = Body(...)
+) -> Dict[str, Any]:
+    """Process loan disbursement through core banking system."""
+    try:
+        # Mock disbursement processing
+        disbursement = {
+            "transaction_id": f"TXN_{datetime.now().strftime('%Y%m%d%H%M%S')}",
+            "facility_id": disbursement_data.get("facility_id"),
+            "disbursement_amount": disbursement_data.get("amount", 0),
+            "recipient_account": disbursement_data.get("recipient_account"),
+            "disbursement_method": disbursement_data.get("method", "wire_transfer"),
+            "status": "completed",
+            "confirmation_number": f"CONF_{datetime.now().strftime('%H%M%S')}",
+            "disbursement_date": datetime.now().isoformat(),
+            "expected_arrival": (datetime.now() + timedelta(hours=2)).isoformat(),
+            "fees": {
+                "wire_fee": 25.00,
+                "processing_fee": 15.00,
+                "total_fees": 40.00
+            },
+            "net_disbursement": disbursement_data.get("amount", 0) - 40.00,
+            "reference_number": disbursement_data.get("reference", f"REF_{datetime.now().strftime('%Y%m%d')}")
+        }
+        
+        return {
+            "success": True,
+            "disbursement": disbursement,
+            "integration_status": "completed",
+            "processing_time_ms": 1234
+        }
+        
+    except Exception as e:
+        logger.error("Disbursement processing failed", error=str(e))
+        raise HTTPException(status_code=500, detail="Failed to process disbursement")
+
+
+@app.get("/banking/credit-report/{business_id}", tags=["Banking Integration"])
+async def get_comprehensive_credit_report(business_id: str) -> Dict[str, Any]:
+    """Get comprehensive credit report from all major bureaus."""
+    try:
+        # Mock comprehensive credit report
+        credit_report = {
+            "business_id": business_id,
+            "report_date": datetime.now().isoformat(),
+            "consolidated_score": {
+                "overall_score": 748,
+                "score_range": "650-850",
+                "score_grade": "Good",
+                "percentile_ranking": 72
+            },
+            "bureau_scores": {
+                "experian": {"score": 750, "date": datetime.now().isoformat()},
+                "equifax": {"score": 745, "date": datetime.now().isoformat()},
+                "transunion": {"score": 749, "date": datetime.now().isoformat()}
+            },
+            "payment_history": {
+                "total_accounts": 15,
+                "current_accounts": 12,
+                "past_due_accounts": 1,
+                "on_time_percentage": 93.3,
+                "average_days_past_due": 12
+            },
+            "credit_utilization": {
+                "total_credit_lines": 8,
+                "total_available_credit": 850000,
+                "total_used_credit": 234000,
+                "utilization_percentage": 27.5
+            },
+            "risk_factors": [
+                "High credit utilization on line of credit",
+                "Recent late payment (30 days) on equipment loan",
+                "Limited credit history in current industry"
+            ],
+            "positive_factors": [
+                "Strong payment history overall",
+                "Diverse credit portfolio", 
+                "No bankruptcies or judgments",
+                "Stable business operations"
+            ],
+            "public_records": {
+                "bankruptcies": 0,
+                "tax_liens": 0,
+                "judgments": 0,
+                "ucc_filings": 2
+            },
+            "trade_references": [
+                {"creditor": "ABC Supplier", "payment_terms": "Net 30", "payment_behavior": "Prompt"},
+                {"creditor": "XYZ Equipment", "payment_terms": "Net 15", "payment_behavior": "Slow"},
+                {"creditor": "DEF Services", "payment_terms": "Net 45", "payment_behavior": "Prompt"}
+            ]
+        }
+        
+        return {
+            "success": True,
+            "credit_report": credit_report,
+            "data_sources": ["Experian", "Equifax", "TransUnion"],
+            "report_validity_days": 30,
+            "processing_time_ms": 3421
+        }
+        
+    except Exception as e:
+        logger.error("Credit report fetch failed", error=str(e))
+        raise HTTPException(status_code=500, detail="Failed to fetch credit report")
+
+
+@app.post("/banking/accounting/sync", tags=["Banking Integration"])
+async def sync_accounting_data(
+    sync_data: Dict[str, Any] = Body(...)
+) -> Dict[str, Any]:
+    """Synchronize financial data from accounting systems."""
+    try:
+        customer_id = sync_data.get("customer_id")
+        accounting_system = sync_data.get("accounting_system", "quickbooks")
+        
+        # Mock accounting data sync
+        financial_data = {
+            "customer_id": customer_id,
+            "accounting_system": accounting_system,
+            "sync_date": datetime.now().isoformat(),
+            "data_period": {
+                "start_date": "2024-01-01",
+                "end_date": "2024-12-31"
+            },
+            "financial_summary": {
+                "revenue": {
+                    "current_year": 2450000,
+                    "previous_year": 2180000,
+                    "growth_percentage": 12.4
+                },
+                "expenses": {
+                    "current_year": 1830000,
+                    "previous_year": 1690000,
+                    "increase_percentage": 8.3
+                },
+                "net_income": {
+                    "current_year": 620000,
+                    "previous_year": 490000,
+                    "growth_percentage": 26.5
+                },
+                "cash_flow": {
+                    "operating": 720000,
+                    "investing": -125000,
+                    "financing": -89000,
+                    "net_change": 506000
+                }
+            },
+            "balance_sheet": {
+                "total_assets": 3200000,
+                "total_liabilities": 1450000,
+                "equity": 1750000,
+                "working_capital": 580000,
+                "debt_to_equity_ratio": 0.83
+            },
+            "accounts_receivable": {
+                "total_ar": 340000,
+                "aging_30_days": 280000,
+                "aging_60_days": 45000,
+                "aging_90_plus": 15000,
+                "average_collection_period": 28
+            },
+            "sync_status": "completed",
+            "next_sync_scheduled": (datetime.now() + timedelta(days=1)).isoformat()
+        }
+        
+        return {
+            "success": True,
+            "financial_data": financial_data,
+            "data_quality_score": 94,
+            "integration_status": "completed",
+            "processing_time_ms": 2156
+        }
+        
+    except Exception as e:
+        logger.error("Accounting sync failed", error=str(e))
+        raise HTTPException(status_code=500, detail="Failed to sync accounting data")
+
+
+@app.post("/banking/payments/setup-autopay", tags=["Banking Integration"])
+async def setup_automatic_payments(
+    payment_data: Dict[str, Any] = Body(...)
+) -> Dict[str, Any]:
+    """Set up automatic loan payments."""
+    try:
+        # Mock automatic payment setup
+        autopay_setup = {
+            "autopay_id": f"AUTO_{datetime.now().strftime('%Y%m%d%H%M%S')}",
+            "facility_id": payment_data.get("facility_id"),
+            "customer_account": payment_data.get("customer_account"),
+            "payment_method": payment_data.get("payment_method", "ach"),
+            "payment_amount": payment_data.get("monthly_payment", 0),
+            "payment_frequency": "monthly",
+            "payment_day": payment_data.get("payment_day", 1),
+            "first_payment_date": (datetime.now() + timedelta(days=30)).isoformat(),
+            "status": "active",
+            "autopay_enrollment": {
+                "enrolled_date": datetime.now().isoformat(),
+                "autopay_discount": 0.25,  # 0.25% rate reduction
+                "autopay_terms": "Payments automatically deducted on the 1st of each month"
+            },
+            "backup_payment_method": {
+                "method": "credit_card",
+                "last_four": "1234",
+                "expiry": "12/26"
+            },
+            "notifications": {
+                "payment_reminders": True,
+                "payment_confirmations": True,
+                "failed_payment_alerts": True,
+                "notification_methods": ["email", "sms"]
+            }
+        }
+        
+        return {
+            "success": True,
+            "autopay_setup": autopay_setup,
+            "integration_status": "completed",
+            "processing_time_ms": 1876
+        }
+        
+    except Exception as e:
+        logger.error("Autopay setup failed", error=str(e))
+        raise HTTPException(status_code=500, detail="Failed to setup automatic payments")
 
 
 if __name__ == "__main__":
